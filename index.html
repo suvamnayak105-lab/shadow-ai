@@ -5,328 +5,224 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shadow AI</title>
 
-<style>
-*{
-  box-sizing:border-box;
-  -webkit-tap-highlight-color:transparent;
-}
+<meta name="google-client-id"
+content="417480396697-k2visten5vsv70vlnhstciv569jgnmnp.apps.googleusercontent.com">
 
+<script src="https://accounts.google.com/gsi/client"
+async defer onload="initGoogle()"></script>
+
+<style>
+*{box-sizing:border-box}
 :root{
   --bg:#090611;
-  --panel:rgba(28,18,47,.88);
+  --panel:#21152f;
   --purple:#a16aff;
   --pink:#ed69ff;
   --text:#f5efff;
   --muted:#b6a7ce;
-  --border:rgba(177,125,255,.23);
+  --border:rgba(177,125,255,.25);
 }
-
 body{
   margin:0;
   height:100dvh;
+  background:radial-gradient(ellipse at top,#30164e,#090611 70%);
+  color:var(--text);
+  font-family:Arial,sans-serif;
   display:flex;
   flex-direction:column;
   overflow:hidden;
-  color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
-  background:var(--bg);
 }
-
-body::before{
-  content:"";
-  position:fixed;
-  inset:-50%;
-  z-index:-1;
-  background:
-    radial-gradient(circle at 25% 30%,
-    #52218b 0%,transparent 27%),
-    radial-gradient(circle at 75% 65%,
-    #271459 0%,transparent 30%),
-    radial-gradient(circle at 60% 15%,
-    #38164f 0%,transparent 23%);
-  animation:ambient 18s ease-in-out infinite alternate;
+button{
+  font:inherit;
+  color:white;
+  border:0;
+  cursor:pointer;
 }
-
-@keyframes ambient{
-  from{transform:rotate(0deg) scale(1)}
-  to{transform:rotate(20deg) scale(1.15)}
-}
-
+button:disabled{opacity:.5}
 header{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding:15px 18px;
-  background:rgba(15,9,27,.86);
-  backdrop-filter:blur(20px);
+  padding:14px;
+  background:#120b20;
   border-bottom:1px solid var(--border);
 }
-
 .brand{
   display:flex;
   align-items:center;
-  gap:12px;
+  gap:10px;
 }
-
 .logo{
-  width:44px;
-  height:44px;
+  width:42px;
+  height:42px;
   display:grid;
   place-items:center;
-  border-radius:15px;
-  font-size:26px;
-  font-weight:900;
-  color:white;
-  background:linear-gradient(135deg,#8b45ff,#dc52ed);
-  box-shadow:0 0 22px #9b42ff88;
-  animation:glow 3s ease-in-out infinite;
+  border-radius:14px;
+  background:linear-gradient(135deg,#743aff,#d64df5);
+  box-shadow:0 0 22px #a047ff66;
+  font-size:25px;
+  font-weight:bold;
 }
-
-@keyframes glow{
-  50%{box-shadow:0 0 30px #b04dffbb}
-}
-
-h1{
-  margin:0;
-  font-size:23px;
-  letter-spacing:1px;
-}
-
-.status{
-  color:#c6b1ec;
-  font-size:11px;
-  margin-top:4px;
-}
-
-.dot{
-  display:inline-block;
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:#70efb0;
-  margin-right:5px;
-  box-shadow:0 0 8px #70efb0;
-}
-
-button{
-  font:inherit;
-  color:white;
-  cursor:pointer;
-  border:0;
-  transition:transform .2s,filter .2s;
-}
-
-button:active{
-  transform:scale(.95);
-}
-
-button:disabled{
-  opacity:.5;
-  cursor:wait;
-}
-
-#newChat{
-  background:rgba(151,91,255,.15);
+h1{font-size:22px;margin:0}
+.small{font-size:12px;color:var(--muted)}
+.btn{
+  padding:10px 14px;
+  background:#342047;
   border:1px solid var(--border);
   border-radius:12px;
-  padding:10px 13px;
-  font-size:13px;
 }
-
+.primary{
+  background:linear-gradient(135deg,#7940ef,#c349ed);
+}
+#login{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:25px;
+  gap:16px;
+}
+#login h2{font-size:34px;margin:0}
+#login p{color:var(--muted);line-height:1.6}
+#login .logo{width:90px;height:90px;font-size:52px}
+#app{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+[hidden]{display:none!important}
 #chat{
   flex:1;
   overflow-y:auto;
-  padding:18px;
+  padding:16px;
   display:flex;
   flex-direction:column;
   gap:14px;
-  scroll-behavior:smooth;
 }
-
 .welcome{
   margin:auto;
-  width:100%;
-  max-width:460px;
   text-align:center;
-  padding:20px 0;
-  animation:appear .5s ease;
+  max-width:440px;
 }
-
-.hero{
-  width:100px;
-  height:100px;
-  margin:0 auto 22px;
-  border-radius:32px;
-  display:grid;
-  place-items:center;
-  background:linear-gradient(145deg,#51258c,#b44dff);
-  border:1px solid #d8a6ff;
-  box-shadow:0 0 55px #8f35ff77;
-  font-size:58px;
-  font-weight:900;
-  animation:float 4s ease-in-out infinite;
-}
-
-@keyframes float{
-  50%{transform:translateY(-8px)}
-}
-
 .welcome h2{
-  margin:0;
-  font-size:clamp(32px,9vw,52px);
-  background:linear-gradient(90deg,#fff,#b88bff,#f19cff);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
+  font-size:38px;
+  color:#d7b0ff;
 }
-
-.welcome p{
-  color:var(--muted);
-  line-height:1.6;
-  font-size:14px;
-}
-
 .suggestions{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:10px;
-  margin-top:25px;
+  margin-top:20px;
 }
-
-.suggestion{
-  text-align:left;
-  padding:15px;
-  border-radius:16px;
-  border:1px solid var(--border);
-  background:var(--panel);
-  backdrop-filter:blur(12px);
-  font-size:14px;
-  line-height:1.5;
-}
-
-.suggestion span{
-  display:block;
-  font-size:23px;
-  margin-bottom:5px;
-}
-
 .msg{
   max-width:90%;
-  padding:14px 16px;
-  border-radius:19px;
+  padding:13px 16px;
+  border-radius:18px;
   line-height:1.6;
-  overflow-wrap:anywhere;
   white-space:pre-wrap;
-  animation:appear .25s ease;
+  overflow-wrap:anywhere;
 }
-
-@keyframes appear{
-  from{opacity:0;transform:translateY(10px)}
-  to{opacity:1;transform:translateY(0)}
-}
-
 .user{
   align-self:flex-end;
   background:linear-gradient(135deg,#6531ba,#9745db);
-  border-bottom-right-radius:4px;
 }
-
 .ai{
   align-self:flex-start;
   background:var(--panel);
   border:1px solid var(--border);
-  border-bottom-left-radius:4px;
-  backdrop-filter:blur(15px);
 }
-
 .ai-label{
   font-size:11px;
-  font-weight:bold;
-  letter-spacing:1.4px;
   color:#c49cff;
-  margin-bottom:8px;
+  font-weight:bold;
+  margin-bottom:7px;
 }
-
-.copy{
-  display:block;
-  margin-top:10px;
-  padding:5px 9px;
-  background:#ffffff0d;
-  border:1px solid var(--border);
-  border-radius:8px;
-  color:var(--muted);
-  font-size:11px;
-}
-
-.typing{
-  color:#d1adff;
-  animation:pulse 1s infinite;
-}
-
-@keyframes pulse{
-  50%{opacity:.4}
-}
-
 .composer{
-  padding:12px 14px max(12px,env(safe-area-inset-bottom));
-  background:rgba(14,8,26,.9);
+  padding:12px;
+  background:#120b20;
   border-top:1px solid var(--border);
-  backdrop-filter:blur(20px);
 }
-
 form{
   display:flex;
   align-items:flex-end;
-  gap:9px;
+  gap:8px;
   padding:8px;
-  border-radius:19px;
   border:1px solid var(--border);
-  background:#211631;
+  background:#241632;
+  border-radius:18px;
 }
-
-form:focus-within{
-  border-color:var(--purple);
-  box-shadow:0 0 15px #9d57ff33;
-}
-
 textarea{
   flex:1;
   min-width:0;
-  min-height:42px;
-  max-height:120px;
   resize:none;
-  border:0;
-  outline:none;
   background:transparent;
   color:white;
-  font:16px Arial,sans-serif;
-  padding:11px 8px;
+  border:0;
+  outline:none;
+  font:16px Arial;
+  padding:10px;
 }
-
-textarea::placeholder{
-  color:#a995c5;
-}
-
-#send{
-  height:42px;
-  padding:0 17px;
-  border-radius:13px;
-  font-weight:bold;
-  background:linear-gradient(135deg,#7940ef,#c349ed);
-  box-shadow:0 0 14px #9c42ff44;
-}
-
 .footer{
   text-align:center;
   font-size:10px;
-  color:#9e8ab7;
-  margin-top:9px;
+  color:var(--muted);
+  margin-top:8px;
+}
+#overlay{
+  position:fixed;
+  inset:0;
+  background:#0009;
+  z-index:5;
+}
+#sidebar{
+  position:fixed;
+  left:0;
+  top:0;
+  bottom:0;
+  width:min(320px,85vw);
+  background:#170e25;
+  border-right:1px solid var(--border);
+  z-index:6;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.sidehead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+#history{
+  flex:1;
+  overflow-y:auto;
+}
+.history-item{
+  display:flex;
+  gap:6px;
+  margin-bottom:8px;
+}
+.history-item button:first-child{
+  flex:1;
+  min-width:0;
+  text-align:left;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#account{
+  padding:12px 0;
+  border-top:1px solid var(--border);
+}
+#notice{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
 }
 </style>
-  <meta name="google-client-id"
-content="417480396697-k2visten5vsv70vlnhstciv569jgnmnp.apps.googleusercontent.com">
-
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
 <body>
@@ -336,87 +232,163 @@ content="417480396697-k2visten5vsv70vlnhstciv569jgnmnp.apps.googleusercontent.co
     <div class="logo">S</div>
     <div>
       <h1>Shadow AI</h1>
-      <div class="status">
-        <span class="dot"></span>Qwen powered
-      </div>
+      <div class="small">✦ AI Assistant</div>
     </div>
   </div>
-  <button id="newChat">＋ New Chat</button>
+  <button id="menu" class="btn" hidden>☰ History</button>
 </header>
 
-<main id="chat" aria-live="polite"></main>
+<section id="login">
+  <div class="logo">S</div>
+  <h2>Shadow AI</h2>
+  <p>Sign in to save your conversations
+  and access your chat history.</p>
+  <div id="googleButton"></div>
+  <div id="notice"></div>
+</section>
 
-<div class="composer">
-  <form id="form">
-    <textarea id="prompt"
-      rows="1"
+<main id="app" hidden>
+  <div id="chat"></div>
+  <div class="composer">
+    <form id="form">
+      <textarea id="prompt" rows="1"
       maxlength="3000"
       placeholder="Ask Shadow AI anything..."></textarea>
-    <button id="send" type="submit">➤</button>
-  </form>
-  <div class="footer">
-    SHADOW AI • AI can make mistakes
+      <button id="send" class="btn primary"
+      type="submit">➤</button>
+    </form>
+    <div class="footer">SHADOW AI • AI can make mistakes</div>
   </div>
-</div>
+</main>
+
+<div id="overlay" hidden></div>
+
+<aside id="sidebar" hidden>
+  <div class="sidehead">
+    <h2>Chat History</h2>
+    <button id="close" class="btn">✕</button>
+  </div>
+  <button id="newChat" class="btn primary">＋ New Chat</button>
+  <div id="history"></div>
+  <div id="account">
+    <div id="username"></div>
+    <button id="logout" class="btn">Log out</button>
+  </div>
+</aside>
 
 <script>
 const API =
-"https://shadow-ai-api.suvamnayak105.workers.dev/";
+"https://shadow-ai-api.suvamnayak105.workers.dev";
 
-const chat = document.getElementById("chat");
-const form = document.getElementById("form");
-const input = document.getElementById("prompt");
-const send = document.getElementById("send");
-const newChat = document.getElementById("newChat");
+const CLIENT =
+"417480396697-k2visten5vsv70vlnhstciv569jgnmnp.apps.googleusercontent.com";
 
-let messages = [];
+const $ = id => document.getElementById(id);
+
+let token = sessionStorage.getItem("shadow_token") || "";
+let user = JSON.parse(sessionStorage.getItem("shadow_user") || "null");
+let conversationId = null;
 let busy = false;
 
-function welcome(){
-  chat.innerHTML = `
-    <section class="welcome">
-      <div class="hero">S</div>
-      <h2>Shadow AI</h2>
-      <p>Your intelligent AI assistant.<br>
-      Ask anything. Create. Explore.</p>
+async function api(path, method="GET", body=null){
+  const headers = {"Content-Type":"application/json"};
+  if(token) headers.Authorization = "Bearer " + token;
 
-      <div class="suggestions">
-        <button class="suggestion"
-          data-prompt="Explain artificial intelligence">
-          <span>🧠</span>Explore AI
-        </button>
+  const res = await fetch(API + path,{
+    method,
+    headers,
+    body:body ? JSON.stringify(body) : undefined
+  });
 
-        <button class="suggestion"
-          data-prompt="Write a creative story">
-          <span>✨</span>Creative writing
-        </button>
+  const data = await res.json();
 
-        <button class="suggestion"
-          data-prompt="Help me learn JavaScript">
-          <span>💻</span>Learn coding
-        </button>
+  if(res.status === 401 && path !== "/login"){
+    clearSession();
+    throw new Error("Session expired. Please sign in again.");
+  }
 
-        <button class="suggestion"
-          data-prompt="Give me some interesting facts">
-          <span>🚀</span>Discover facts
-        </button>
-      </div>
-    </section>
-  `;
+  if(!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
 
-  chat.querySelectorAll(".suggestion").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-      input.value = btn.dataset.prompt;
-      form.requestSubmit();
+function initGoogle(){
+  google.accounts.id.initialize({
+    client_id:CLIENT,
+    callback:handleLogin
+  });
+
+  google.accounts.id.renderButton(
+    $("googleButton"),
+    {theme:"filled_black",size:"large",shape:"pill"}
+  );
+}
+
+async function handleLogin(response){
+  $("notice").textContent = "Signing in...";
+  try{
+    const data = await api("/login","POST",{
+      credential:response.credential
     });
+
+    token = data.token;
+    user = data.user;
+
+    sessionStorage.setItem("shadow_token",token);
+    sessionStorage.setItem("shadow_user",JSON.stringify(user));
+
+    $("notice").textContent = "";
+    showApp();
+  }catch(e){
+    $("notice").textContent = e.message;
+  }
+}
+
+function showApp(){
+  $("login").hidden = true;
+  $("app").hidden = false;
+  $("menu").hidden = false;
+  $("username").textContent = user?.name || "Shadow AI User";
+  welcome();
+}
+
+function clearSession(){
+  token = "";
+  user = null;
+  conversationId = null;
+  sessionStorage.removeItem("shadow_token");
+  sessionStorage.removeItem("shadow_user");
+  closeSidebar();
+  $("app").hidden = true;
+  $("menu").hidden = true;
+  $("login").hidden = false;
+}
+
+function welcome(){
+  $("chat").innerHTML = `
+    <section class="welcome">
+      <h2>Shadow AI</h2>
+      <p class="small">Your intelligent AI assistant.</p>
+      <div class="suggestions">
+        <button class="btn" data-prompt="Explain artificial intelligence">🧠 Explore AI</button>
+        <button class="btn" data-prompt="Write a creative story">✨ Creative writing</button>
+        <button class="btn" data-prompt="Help me learn JavaScript">💻 Learn coding</button>
+        <button class="btn" data-prompt="Give me interesting facts">🚀 Discover facts</button>
+      </div>
+    </section>`;
+
+  $("chat").querySelectorAll("[data-prompt]").forEach(btn=>{
+    btn.onclick = ()=>{
+      $("prompt").value = btn.dataset.prompt;
+      $("form").requestSubmit();
+    };
   });
 }
 
 function addMessage(role,text){
   const el = document.createElement("div");
-  el.className = "msg " + role;
+  el.className = "msg " + (role === "assistant" ? "ai" : "user");
 
-  if(role === "ai"){
+  if(role === "assistant"){
     const label = document.createElement("div");
     label.className = "ai-label";
     label.textContent = "✦ SHADOW AI";
@@ -426,103 +398,140 @@ function addMessage(role,text){
   const content = document.createElement("div");
   content.textContent = text;
   el.appendChild(content);
+  $("chat").appendChild(el);
+  $("chat").scrollTop = $("chat").scrollHeight;
 
-  chat.appendChild(el);
-  chat.scrollTop = chat.scrollHeight;
-
-  return {el,content};
+  return content;
 }
 
-function addCopy(el,text){
-  const btn = document.createElement("button");
-  btn.className = "copy";
-  btn.textContent = "Copy response";
+function closeSidebar(){
+  $("sidebar").hidden = true;
+  $("overlay").hidden = true;
+}
 
-  btn.onclick = async ()=>{
-    try{
-      await navigator.clipboard.writeText(text);
-      btn.textContent = "Copied ✓";
-    }catch{
-      btn.textContent = "Copy unavailable";
+async function loadHistory(){
+  $("history").textContent = "Loading...";
+  try{
+    const data = await api("/history");
+    $("history").replaceChildren();
+
+    if(!data.conversations.length){
+      $("history").textContent = "No saved chats yet.";
     }
-  };
 
-  el.appendChild(btn);
+    data.conversations.forEach(c=>{
+      const row = document.createElement("div");
+      row.className = "history-item";
+
+      const open = document.createElement("button");
+      open.className = "btn";
+      open.textContent = c.title || "New Chat";
+      open.onclick = ()=>openChat(c.id);
+
+      const del = document.createElement("button");
+      del.className = "btn";
+      del.textContent = "🗑";
+      del.onclick = async ()=>{
+        if(busy || !confirm("Delete this conversation?")) return;
+        busy = true;
+        try{
+          await api("/conversation/" + c.id,"DELETE");
+          if(conversationId === c.id){
+            conversationId = null;
+            welcome();
+          }
+          await loadHistory();
+        }catch(e){alert(e.message)}
+        finally{busy = false}
+      };
+
+      row.append(open,del);
+      $("history").appendChild(row);
+    });
+  }catch(e){
+    $("history").textContent = e.message;
+  }
 }
 
-newChat.onclick = ()=>{
+async function openChat(id){
   if(busy) return;
-  messages = [];
-  input.value = "";
-  welcome();
+  busy = true;
+  try{
+    const data = await api("/conversation/" + id);
+    conversationId = id;
+    $("chat").replaceChildren();
+    data.messages.forEach(m=>addMessage(m.role,m.content));
+    closeSidebar();
+  }catch(e){alert(e.message)}
+  finally{busy = false}
+}
+
+$("menu").onclick = ()=>{
+  if(busy) return;
+  $("sidebar").hidden = false;
+  $("overlay").hidden = false;
+  loadHistory();
 };
 
-form.addEventListener("submit",async e=>{
-  e.preventDefault();
+$("close").onclick = closeSidebar;
+$("overlay").onclick = closeSidebar;
 
-  const text = input.value.trim();
+$("newChat").onclick = ()=>{
+  if(busy) return;
+  conversationId = null;
+  $("prompt").value = "";
+  welcome();
+  closeSidebar();
+};
+
+$("logout").onclick = async ()=>{
+  if(busy) return;
+  busy = true;
+  try{await api("/logout","POST",{})}
+  catch(e){}
+  finally{
+    clearSession();
+    busy = false;
+  }
+};
+
+$("form").onsubmit = async e=>{
+  e.preventDefault();
+  const text = $("prompt").value.trim();
   if(!text || busy) return;
 
-  if(chat.querySelector(".welcome")){
-    chat.replaceChildren();
+  busy = true;
+  $("send").disabled = true;
+  $("menu").disabled = true;
+
+  if($("chat").querySelector(".welcome")){
+    $("chat").replaceChildren();
   }
 
-  busy = true;
-  send.disabled = true;
-  newChat.disabled = true;
-
-  messages.push({role:"user",content:text});
   addMessage("user",text);
+  $("prompt").value = "";
 
-  input.value = "";
-  input.style.height = "42px";
-
-  const loading = addMessage("ai","Thinking...");
-  loading.content.className = "typing";
+  const reply = addMessage("assistant","Thinking...");
 
   try{
-    const response = await fetch(API,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({messages})
+    const data = await api("/chat","POST",{
+      message:text,
+      conversation_id:conversationId
     });
 
-    const data = await response.json();
-
-    if(!response.ok || !data.reply){
-      throw new Error(data.error || "AI unavailable");
-    }
-
-    loading.content.className = "";
-    loading.content.textContent = data.reply;
-
-    messages.push({
-      role:"assistant",
-      content:data.reply
-    });
-
-    addCopy(loading.el,data.reply);
-
-  }catch(error){
-    loading.content.className = "";
-    loading.content.textContent =
-      "Connection error: " + error.message;
-    messages.pop();
+    conversationId = data.conversation_id;
+    reply.textContent = data.reply;
+  }catch(e){
+    reply.textContent = "Error: " + e.message;
   }finally{
     busy = false;
-    send.disabled = false;
-    newChat.disabled = false;
-    chat.scrollTop = chat.scrollHeight;
+    $("send").disabled = false;
+    $("menu").disabled = false;
+    $("chat").scrollTop = $("chat").scrollHeight;
   }
-});
+};
 
-input.addEventListener("input",()=>{
-  input.style.height = "42px";
-  input.style.height =
-    Math.min(input.scrollHeight,120) + "px";
-});
-
-welcome();
+if(token && user) showApp();
 </script>
 
 </body>
